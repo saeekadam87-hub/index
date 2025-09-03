@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday!</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #ffccf9, #ffe6cc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+      overflow: hidden;
+      text-align: center;
+    }
+    h1 {
+      color: #ff3399;
+      font-size: 3.2em;
+      text-shadow: 2px 2px #fff;
+      margin-bottom: 10px;
+      animation: bounce 2s infinite, fadeIn 2s ease-in;
+    }
+    p {
+      font-size: 1.2em;
+      color: #444;
+      animation: fadeIn 3s ease-in;
+    }
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+      40% {transform: translateY(-20px);}
+      60% {transform: translateY(-10px);}
+    }
+    @keyframes fadeIn {
+      0% {opacity: 0;}
+      100% {opacity: 1;}
+    }
+    .balloons {
+      position: absolute;
+      top: -150px;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      animation: float 6s ease-in-out infinite;
+    }
+    .balloon {
+      width: 60px;
+      height: 80px;
+      border-radius: 50%;
+      position: relative;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    .balloon:before {
+      content: '';
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      width: 2px;
+      height: 20px;
+      background: #666;
+      transform: translateX(-50%);
+    }
+    @keyframes float {
+      0% {transform: translateY(0);}
+      50% {transform: translateY(20px);}
+      100% {transform: translateY(0);}
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 25px;
+      background: #ff66b2;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    button:hover {
+      background: #ff3399;
+      transform: scale(1.1);
+    }
+    #message {
+      margin-top: 20px;
+      font-size: 1.3em;
+      color: #ff3366;
+      font-weight: bold;
+      transition: 0.5s;
+    }
+    /* Name prompt overlay */
+    #namePrompt {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      flex-direction: column;
+    }
+    #namePrompt input {
+      padding: 10px;
+      font-size: 1.2em;
+      border: 2px solid #ff66b2;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      width: 250px;
+      text-align: center;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Confetti -->
+  <canvas id="confetti"></canvas>
+
+  <!-- Name input overlay -->
+  <div id="namePrompt">
+    <h2 style="color:white; margin-bottom:10px;">Enter your name 🎉</h2>
+    <input type="text" id="nameInput" placeholder="Your name here" />
+    <button id="continueBtn">Continue</button>
+  </div>
+
+  <!-- Balloons -->
+  <div class="balloons">
+    <div class="balloon" style="background:#ff99cc;"></div>
+    <div class="balloon" style="background:#ffccff;"></div>
+    <div class="balloon" style="background:#99ccff;"></div>
+    <div class="balloon" style="background:#ffff99;"></div>
+  </div>
+
+  <!-- Main Greeting -->
+  <h1 id="mainTitle">🎉 Happy Birthday! 🎂</h1>
+  <p>Click the buttons below for surprises 🎁</p>
+
+  <!-- Buttons -->
+  <button onclick="showMessage()">💌 Show Message</button>
+  <button onclick="toggleMusic()">🎵 Play/Pause Music</button>
+  <div id="message"></div>
+
+  <!-- Music -->
+  <audio id="song" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    let userName = "";
+    const continueBtn = document.getElementById("continueBtn");
+
+    continueBtn.addEventListener("click", () => {
+      const input = document.getElementById("nameInput").value.trim();
+      if (input) {
+        userName = input;
+        document.getElementById("mainTitle").textContent = `🎉 Happy Birthday, ${userName}! 🎂`;
+        document.getElementById("namePrompt").style.display = "none";
+      } else {
+        alert("Please enter your name!");
+      }
+    });
+
+    const messages = [
+      "🎈 You're the brightest star in my life, NAME! 🌟",
+      "🎂 Wishing you smiles, hugs, and cake today, NAME! 🎉",
+      "💖 You deserve all the happiness in the world, NAME!",
+      "🌈 May your dreams come true this year, NAME!",
+      "🐻 Sending you a big warm bear hug, NAME!",
+      "🍬 Stay sweet, stay awesome, stay YOU, NAME!"
+    ];
+
+    function showMessage() {
+      const randomIndex = Math.floor(Math.random() * messages.length);
+      const msg = messages[randomIndex].replace(/NAME/g, userName || "My Friend");
+      document.getElementById("message").textContent = msg;
+    }
+
+    const song = document.getElementById("song");
+    function toggleMusic() {
+      if (song.paused) song.play();
+      else song.pause();
+    }
+
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const confettiPieces = [];
+    const colors = ['#ff99cc', '#ffccff', '#99ccff', '#ffff99', '#ff66b2'];
+
+    for (let i = 0; i < 150; i++) {
+      confettiPieces.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 6 + 4,
+        d: Math.random() + 1,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.floor(Math.random() * 10) - 10,
+        tiltAngleIncremental: Math.random() * 0.07 + 0.05,
+        tiltAngle: 0
+      });
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach((p) => {
+        ctx.beginPath();
+        ctx.fillStyle = p.color;
+        ctx.ellipse(p.x, p.y, p.r, p.r / 2, Math.PI / 4, 0, 2 * Math.PI);
+        ctx.fill();
+      });
+      updateConfetti();
+    }
+
+    function updateConfetti() {
+      confettiPieces.forEach((p) => {
+        p.y += (Math.cos(p.d) + p.r / 2) / 2;
+        p.x += Math.sin(p.d);
+        p.tiltAngle += p.tiltAngleIncremental;
+        p.tilt = Math.sin(p.tiltAngle - (p.r / 2));
+        if (p.y > canvas.height) {
+          p.x = Math.random() * canvas.width;
+          p.y = -10;
+        }
+      });
+    }
+
+    setInterval(drawConfetti, 20);
+  </script>
+</body>
+</html>
